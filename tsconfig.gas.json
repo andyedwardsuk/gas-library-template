@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "none",
+    "lib": ["ES2020"],
+    "types": ["google-apps-script"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "isolatedModules": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "resolveJsonModule": false,
+    "noEmitHelpers": true,
+    "importHelpers": false,
+    "removeComments": true,
+    "esModuleInterop": false,
+    "allowSyntheticDefaultImports": false,
+    "moduleResolution": "node"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
+}
+

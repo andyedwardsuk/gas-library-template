@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Version injection check
+        run: |
+          node -e "const fs=require('fs');const s=fs.readFileSync('scripts/build.js','utf8');if(!s.includes('__LIB_VERSION__')||!s.includes(\"require('../package.json').version\")){console.error('Build version injection missing');process.exit(1)}console.log('Version injection OK');"
+
+      - name: Formatting check (Biome)
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Spell check
+        run: npm run spell
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests with coverage
+        run: npm run test:coverage
+
+      - name: Build bundle
+        run: npm run build
+
+      - name: Verify bundle exists
+        run: |
+          test -f dist/LibraryBundle.js || (echo 'Bundle missing' && exit 1)
+
+      - name: Validate GAS output
+        run: |
+          if grep -Er "^[[:space:]]*export\\b" dist/*.js; then echo 'Error: export found'; exit 1; fi
+          if grep -Er '^["\']use strict["\']' dist/*.js; then echo 'Error: use strict found'; exit 1; fi
+          echo 'GAS build validation passed'
+
